@@ -1,0 +1,8 @@
+@model Order
+@{ ViewData["Title"] = $"Удаление заказа № {Model.Id}"; }
+<a class="back" asp-action="Details" asp-route-id="@Model.Id">← К заказу</a>
+<h1>@ViewData["Title"]</h1>
+<p class="message warning"><strong>⚠ Предупреждение</strong> Заказ будет удалён без возможности восстановления. Все пары вернутся в доступный остаток.</p>
+<partial name="_Summary" model="Model" />
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="actions"><input type="hidden" name="version" value="@ViewBag.Version">
+<button>Подтвердить удаление</button><a asp-action="Details" asp-route-id="@Model.Id">Отмена</a></form>

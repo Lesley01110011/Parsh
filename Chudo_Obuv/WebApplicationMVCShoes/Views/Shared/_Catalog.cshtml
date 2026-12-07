@@ -1,0 +1,39 @@
+@model CatalogPage
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form class="filters" asp-controller="Product" asp-action="Index" method="get">
+        <label>Поиск<input type="search" name="search" value="@Model.Search" placeholder="Модель или производитель"></label>
+        <label>Категория<select name="category"><option value="">Все категории</option>
+        @foreach (var category in Model.Categories) { <option value="@category.Id" selected="@(Model.Category == category.Id)">@category.Name</option> }
+        </select></label>
+        <label>Сортировка<select name="sort">
+            <option value="">По умолчанию</option><option value="asc" selected="@(Model.Sort == "asc")">Сначала дешевле</option>
+            <option value="desc" selected="@(Model.Sort == "desc")">Сначала дороже</option><option value="name" selected="@(Model.Sort == "name")">По названию</option>
+        </select></label><button>Применить</button><a asp-controller="Product" asp-action="Index">Сбросить</a>
+    </form>
+}
+@if (Model.Cards.Count == 0) { <p>Моделей по этим условиям нет. Измените поиск или категорию.</p> }
+<div class="catalog-list">
+@foreach (var card in Model.Cards)
+{
+    var p = card.Product;
+    <article class="card @(card.Quantity <= 3 ? "low-stock" : "")">
+        <img class="product-image" src="@Url.Content("~/" + card.Image)" alt="@p.Name" loading="lazy">
+        <div class="spec"><h3>@p.Name</h3>
+            <dl><dt>Производство</dt><dd>@p.Manufacturer.Name</dd><dt>Категория</dt><dd>@p.Subcategory.Category.Name · @p.Subcategory.Name</dd>
+            <dt>Наличие</dt><dd><strong>@(card.Quantity > 5 ? "много" : "мало")</strong> (@card.Quantity пар)</dd>
+            <dt>Состав</dt><dd>@(p.Composition ?? "Не указан")</dd></dl>
+        </div>
+        <div class="price"><span class="price-label">Цена за пару</span>
+        @if (card.Price < p.Price) { <small>Скидка 25%</small><del>@p.Price.ToString("N0") ₽</del> }
+        <strong>@card.Price.ToString("N2") ₽</strong>
+        @if (card.Quantity > 0)
+        {
+            var first = p.StockItems.Where(i => i.Quantity > 0).OrderBy(i => i.SizeId).First();
+            <a class="button" asp-controller="Order" asp-action="Create" asp-route-stockItemId="@first.Id">Заказать</a>
+        }
+        else { <small>Нет в наличии</small> }
+        </div>
+    </article>
+}
+</div>

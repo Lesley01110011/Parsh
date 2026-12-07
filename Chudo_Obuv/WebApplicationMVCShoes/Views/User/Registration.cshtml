@@ -1,0 +1,11 @@
+@model RegistrationForm
+@{ ViewData["Title"] = "Регистрация"; }
+<a class="back" asp-action="Index">← Назад ко входу</a>
+<section class="panel narrow"><h1>Регистрация</h1><partial name="_Validation" />
+<form asp-action="Registration" method="post" class="stack">
+    <label>Логин<input asp-for="Login" minlength="3" maxlength="50" required autocomplete="username"></label>
+    <label>Фамилия<input asp-for="LastName" maxlength="100" required autocomplete="family-name"></label>
+    <label>Имя<input asp-for="FirstName" maxlength="100" required autocomplete="given-name"></label>
+    <label>Отчество (при наличии)<input asp-for="MiddleName" maxlength="100" autocomplete="additional-name"></label>
+    <button>Зарегистрироваться</button>
+</form></section>

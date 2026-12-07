@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] — Чудо Обувь</title>
+    <link rel="icon" href="~/favicon.ico">
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true">
+</head>
+<body>
+<header class="topbar"><nav aria-label="Основное меню">
+    <div class="nav-group"><a asp-controller="Product" asp-action="Index">Каталог товаров</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    { <a asp-controller="Order" asp-action="Index">Заказы</a>
+        @if (User.IsInRole(ShopRoles.Admin)) { <a asp-controller="Diagnostics" asp-action="Index">Диагностика</a> } }
+    </div>
+    <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Чудо Обувь — главная">Чудо <img src="~/images/logo.png" width="33" height="33" alt=""> Обувь</a>
+    <div class="account">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <span>@User.Identity.Name</span>
+        <form asp-controller="User" asp-action="Logout" method="post"><button class="link">Выйти</button></form>
+    }
+    else { <a asp-controller="User" asp-action="Index">Вход / Регистрация</a> }
+    </div>
+</nav></header>
+<main>
+@if (TempData["Notice"] is string notice)
+{ <div class="message" role="status"><strong>ⓘ Информация</strong> @notice</div> }
+@if (TempData["Warning"] is string warning)
+{ <div class="message warning" role="alert"><strong>⚠ Предупреждение</strong> @warning</div> }
+@RenderBody()
+</main>
+</body></html>

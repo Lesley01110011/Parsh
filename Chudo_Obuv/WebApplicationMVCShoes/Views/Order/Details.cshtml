@@ -1,0 +1,8 @@
+@model Order
+@{ ViewData["Title"] = $"Заказ № {Model.Id}"; }
+<a class="back" asp-action="Index">← К заказам</a>
+<h1>@ViewData["Title"]</h1><partial name="_Summary" model="Model" />
+<div class="actions">
+@if (User.IsInRole(ShopRoles.Admin)) { <a class="button" asp-action="Edit" asp-route-id="@Model.Id">Редактировать</a> }
+@if (User.IsInRole(ShopRoles.Admin) || User.IsInRole(ShopRoles.Manager)) { <a asp-action="Delete" asp-route-id="@Model.Id">Удалить заказ</a> }
+</div>

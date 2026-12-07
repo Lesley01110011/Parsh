@@ -1,0 +1,29 @@
+@model DiagnosticsPage
+@{ ViewData["Title"] = "Проверка моделей и БД"; }
+<a class="back" asp-controller="Home" asp-action="Index">← На главную</a>
+<h1>Проверка моделей и БД</h1>
+<p>Подключение SQLite: <strong>@(Model.Connected ? "Установлено" : "Недоступно")</strong></p>
+<section class="panel diagnostics-panel">
+    <h2>Проверка привязки и валидации</h2>
+    <form asp-action="Index" method="post" class="stack">
+        <div asp-validation-summary="All" class="diagnostic-errors" role="alert"></div>
+        <label>Название проверки<input asp-for="Input.Label" maxlength="50" required></label>
+        <label>Минимальный остаток<input asp-for="Input.Minimum" type="number" min="0" step="1" required></label>
+        <label>Максимальный остаток<input asp-for="Input.Maximum" type="number" min="0" step="1" required></label>
+        <input type="hidden" name="Input.ServerNote" value="Попытка заполнения защищённого поля">
+        <button type="submit">Проверить и отобрать позиции</button>
+    </form>
+    @if (Model.Submitted)
+    {
+        <p><strong>Валидация:</strong> @(Model.Valid ? "Пройдена" : "Обнаружены ошибки")</p>
+        <p><strong>BindNever:</strong> @(Model.Input.ServerNote == null ? "Значение из формы не принято" : "Защищённое поле заполнено")</p>
+    }
+    <p>Для проверки самовалидации введите минимум 5 и максимум 2. Оба значения допустимы по отдельности, но диапазон неверен.</p>
+</section>
+<h2>Товарные позиции (@Model.Rows.Count)</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Модель</th><th>Категория</th><th>Производитель</th><th>Размер</th><th>Пар</th><th>Цена, ₽</th></tr></thead><tbody>
+@foreach (var row in Model.Rows)
+{
+    <tr><td>@row.Id</td><td>@row.Name</td><td>@row.Category</td><td>@row.Manufacturer</td><td>@row.Size</td><td>@row.Quantity</td><td>@row.Price.ToString("N0")</td></tr>
+}
+</tbody></table></div>

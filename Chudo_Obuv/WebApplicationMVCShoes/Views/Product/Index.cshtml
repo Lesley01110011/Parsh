@@ -1,0 +1,5 @@
+@model CatalogPage
+@{ ViewData["Title"] = "Каталог товаров"; }
+<a class="back" asp-controller="Home" asp-action="Index">← На главную</a>
+<h1>Каталог обуви</h1>
+<partial name="_Catalog" model="Model" />

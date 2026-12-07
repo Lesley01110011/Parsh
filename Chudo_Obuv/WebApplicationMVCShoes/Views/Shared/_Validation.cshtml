@@ -1,0 +1,4 @@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="message error" role="alert"><strong>⚠ Ошибка ввода</strong><div asp-validation-summary="All"></div></div>
+}

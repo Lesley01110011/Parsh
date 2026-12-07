@@ -1,0 +1,13 @@
+@model List<Order>
+@{ ViewData["Title"] = "Заказы"; }
+<a class="back" asp-controller="Product" asp-action="Index">← В каталог</a>
+<div class="heading-row"><h1>@(User.IsInRole(ShopRoles.Customer) ? "Мои заказы" : "Заказы")</h1>
+<a class="button" asp-action="Create">Оформить заказ</a></div>
+@if (!Model.Any()) { <p>Заказов пока нет. Выберите модель и размер в каталоге.</p> }
+else {
+<div class="table-wrap"><table><thead><tr><th>Заказ</th><th>Дата</th><th>Клиент</th><th>Сумма</th></tr></thead><tbody>
+@foreach (var order in Model) {
+    <tr><td><a asp-action="Details" asp-route-id="@order.Id">№ @order.Id</a></td><td>@DateOnly.Parse(order.OrderDate).ToString("dd.MM.yyyy")</td>
+    <td>@order.User.LastName @order.User.FirstName @order.User.MiddleName</td><td>@order.OrderItems.Sum(i => i.Quantity * i.UnitPrice).ToString("N2") ₽</td></tr>
+}
+</tbody></table></div>}

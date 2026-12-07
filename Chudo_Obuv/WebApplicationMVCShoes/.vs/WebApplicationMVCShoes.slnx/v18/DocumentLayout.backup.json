@@ -1,0 +1,88 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|c:\\users\\extro\\onedrive\\desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\kobrin_chudo_obuv_part3\\webapplicationmvcshoes\\wwwroot\\images\\background.jpg||{58961B49-13E0-48C0-9258-13CBC4D40279}",
+      "RelativeMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|solutionrelative:wwwroot\\images\\background.jpg||{58961B49-13E0-48C0-9258-13CBC4D40279}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|c:\\users\\extro\\onedrive\\desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\kobrin_chudo_obuv_part3\\webapplicationmvcshoes\\wwwroot\\css\\style.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|solutionrelative:wwwroot\\css\\style.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|c:\\users\\extro\\onedrive\\desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\kobrin_chudo_obuv_part3\\webapplicationmvcshoes\\wwwroot\\css\\cart.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|solutionrelative:wwwroot\\css\\cart.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|c:\\users\\extro\\onedrive\\desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\kobrin_chudo_obuv_part3\\webapplicationmvcshoes\\readme.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{4D6D7EB1-C2A5-689F-1799-FC0B0D12E86A}|WebApplicationMVCShoes.csproj|solutionrelative:readme.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "background.jpg",
+              "DocumentMoniker": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\images\\background.jpg",
+              "RelativeDocumentMoniker": "wwwroot\\images\\background.jpg",
+              "ToolTip": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\images\\background.jpg",
+              "RelativeToolTip": "wwwroot\\images\\background.jpg",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001533|",
+              "WhenOpened": "2026-12-07T05:42:43.565Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "style.css",
+              "DocumentMoniker": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\css\\style.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\style.css",
+              "ToolTip": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\css\\style.css",
+              "RelativeToolTip": "wwwroot\\css\\style.css",
+              "ViewState": "AgIAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-07T05:00:26.615Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "cart.css",
+              "DocumentMoniker": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\css\\cart.css",
+              "RelativeDocumentMoniker": "wwwroot\\css\\cart.css",
+              "ToolTip": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\wwwroot\\css\\cart.css",
+              "RelativeToolTip": "wwwroot\\css\\cart.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-07T05:00:24.145Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "README.txt",
+              "DocumentMoniker": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\README.txt",
+              "RelativeDocumentMoniker": "README.txt",
+              "ToolTip": "C:\\Users\\extro\\OneDrive\\Desktop\\\u043F\u0440\u0430\u043A\u0442\u0438\u043A\u0430 \u043A\u043E\u0431\u0440\u0438\u043D\\Kobrin_Chudo_Obuv_Part3\\WebApplicationMVCShoes\\README.txt",
+              "RelativeToolTip": "README.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2026-12-07T04:51:16.754Z",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

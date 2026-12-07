@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Вход"; }
+<a class="back" asp-controller="Home" asp-action="Index">← На главную</a>
+<section class="panel narrow"><h1>Войти на сайт</h1>
+<p>Введите логин из списка пользователей магазина.</p>
+<partial name="_Validation" />
+<form asp-action="Index" method="post" class="stack">
+    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl">
+    <label>Логин<input name="login" required maxlength="50" autocomplete="username"></label>
+    <button>Войти</button>
+</form><a asp-action="Registration">Регистрация покупателя</a></section>

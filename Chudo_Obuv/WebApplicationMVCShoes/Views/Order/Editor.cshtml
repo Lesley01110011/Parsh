@@ -1,0 +1,41 @@
+@model OrderForm
+@{ ViewData["Title"] = Model.OrderId.HasValue ? $"Редактирование заказа № {Model.OrderId}" : "Оформление заказа"; }
+@if (Model.OrderId.HasValue) { <a class="back" asp-action="Details" asp-route-id="@Model.OrderId">← К заказу</a> }
+else { <a class="back" asp-controller="Product" asp-action="Index">← В каталог</a> }
+<h1>@ViewData["Title"]</h1>
+<partial name="_Validation" />
+<form id="order-form" class="panel order-form" asp-action="@(Model.OrderId.HasValue ? "Edit" : "Create")" asp-route-id="@Model.OrderId" method="post">
+    <input type="hidden" asp-for="Token"><input type="hidden" asp-for="Version">
+    @if (Model.Customers.Count > 0) {
+        <label>Клиент<select asp-for="CustomerId">
+            @foreach (var customer in Model.Customers) {
+                <option value="@customer.Id">@customer.LastName @customer.FirstName @customer.MiddleName (@customer.Login)</option>
+            }
+        </select></label>
+    }
+    <h2>Состав заказа</h2>
+    <div id="order-lines">
+    @for (int i = 0; i < Model.Lines.Count; i++)
+    {
+        var line = Model.Lines[i];
+        <div class="order-line">
+            <label>Модель и размер<select class="stock" name="Lines[@i].StockItemId" required>
+                <option value="">Выберите позицию</option>
+                @foreach (var c in Model.Choices) {
+                    <option value="@c.Id" selected="@(c.Id == line.StockItemId)" data-available="@c.Available"
+                        data-price="@c.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">@c.Name · @c.Price.ToString("N2") ₽ · в наличии @c.Available</option>
+                }
+            </select></label>
+            <label>Количество<input class="quantity" name="Lines[@i].Quantity" value="@line.Quantity" type="number" step="1" min="1" required></label>
+            <button type="button" class="secondary remove">Убрать</button>
+        </div>
+    }
+    </div>
+    <button id="add-line" type="button" class="secondary">Добавить позицию</button>
+    <p class="total">Итого <strong id="total" aria-live="polite"></strong></p>
+    <button type="submit">@(Model.OrderId.HasValue ? "Сохранить изменения" : "Оформить заказ")</button>
+    <dialog id="confirmation"><h2>⚠ Подтверждение</h2><p id="confirmation-text"></p>
+        <div class="actions"><button type="button" id="confirm">Подтвердить</button>
+        <button type="button" id="cancel" class="secondary">Вернуться к заказу</button></div></dialog>
+</form>
+<script src="~/js/order.js" defer asp-append-version="true"></script>

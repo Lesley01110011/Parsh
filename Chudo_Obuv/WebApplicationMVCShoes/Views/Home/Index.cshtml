@@ -1,0 +1,6 @@
+@model CatalogPage
+@{ ViewData["Title"] = "Добро пожаловать"; }
+<section class="hero">
+    <div class="hero-heading"><h1>Добро пожаловать</h1><p>в магазин торговой марки «Чудо-обувь»</p></div>
+</section>
+<section id="catalog"><div class="heading-row"><h2>Каталог обуви</h2><span>Моделей: @Model.Cards.Count</span></div><partial name="_Catalog" model="Model" /></section>
