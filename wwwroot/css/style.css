@@ -72,3 +72,7 @@ nav { padding:12px 20px; }
 #catalog .heading-row {padding:12px 16px; background:#D2F6E7; border-radius:4px;}
 #catalog .heading-row h2 {margin:0;}
 @media(max-width:720px) { .hero {min-height:220px;} .hero-heading {padding:12px;} }
+
+/* Поле даты доступно при редактировании оформленного заказа. */
+.order-date-field { max-width: 290px; margin-top: 16px; }
+.order-date-field .field-validation-error { color: #852525; }

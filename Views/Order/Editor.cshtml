@@ -1,5 +1,5 @@
 @model OrderForm
-@{ ViewData["Title"] = Model.OrderId.HasValue ? $"Редактирование заказа № {Model.OrderId}" : "Оформление заказа"; }
+@{ ViewData["Title"] = Model.OrderId.HasValue ? $"Редактирование заказа № {Model.OrderId}" : "Корзина"; }
 @if (Model.OrderId.HasValue) { <a class="back" asp-action="Details" asp-route-id="@Model.OrderId">← К заказу</a> }
 else { <a class="back" asp-controller="Product" asp-action="Index">← В каталог</a> }
 <h1>@ViewData["Title"]</h1>
@@ -13,7 +13,16 @@ else { <a class="back" asp-controller="Product" asp-action="Index">← В кат
             }
         </select></label>
     }
-    <h2>Состав заказа</h2>
+    @if (Model.OrderId.HasValue) {
+        <div class="order-date-field">
+            <label>Дата заказа<input asp-for="OrderDate" type="date" required /></label>
+            <span asp-validation-for="OrderDate"></span>
+        </div>
+    }
+    @if (!Model.OrderId.HasValue && Model.Lines.Count == 0) {
+        <p>Корзина пуста. Добавьте обувь из каталога.</p>
+    }
+    <h2>@(Model.OrderId.HasValue ? "Состав заказа" : "Товары в корзине")</h2>
     <div id="order-lines">
     @for (int i = 0; i < Model.Lines.Count; i++)
     {
@@ -21,7 +30,7 @@ else { <a class="back" asp-controller="Product" asp-action="Index">← В кат
         <div class="order-line">
             <label>Модель и размер<select class="stock" name="Lines[@i].StockItemId" required>
                 <option value="">Выберите позицию</option>
-                @foreach (var c in Model.Choices) {
+                @foreach (var c in Model.Choices.Where(c => Model.OrderId.HasValue || c.Id == line.StockItemId)) {
                     <option value="@c.Id" selected="@(c.Id == line.StockItemId)" data-available="@c.Available"
                         data-price="@c.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">@c.Name · @c.Price.ToString("N2") ₽ · в наличии @c.Available</option>
                 }
@@ -31,11 +40,21 @@ else { <a class="back" asp-controller="Product" asp-action="Index">← В кат
         </div>
     }
     </div>
-    <button id="add-line" type="button" class="secondary">Добавить позицию</button>
+    @if (Model.OrderId.HasValue) {
+        <button id="add-line" type="button" class="secondary">Добавить позицию</button>
+    } else if (Model.Lines.Count == 0) {
+        <a class="button secondary" asp-controller="Product" asp-action="Index">Выбрать обувь</a>
+    }
     <p class="total">Итого <strong id="total" aria-live="polite"></strong></p>
-    <button type="submit">@(Model.OrderId.HasValue ? "Сохранить изменения" : "Оформить заказ")</button>
+    <div class="actions">
+        <button type="submit" id="submit-order">@(Model.OrderId.HasValue ? "Сохранить изменения" : "Оформить заказ")</button>
+        @if (!Model.OrderId.HasValue) { <button type="submit" id="save-draft" class="secondary" asp-action="SaveDraft">Сохранить корзину и продолжить выбор</button> }
+    </div>
     <dialog id="confirmation"><h2>⚠ Подтверждение</h2><p id="confirmation-text"></p>
         <div class="actions"><button type="button" id="confirm">Подтвердить</button>
-        <button type="button" id="cancel" class="secondary">Вернуться к заказу</button></div></dialog>
+        <button type="button" id="cancel" class="secondary">Продолжить редактирование</button></div></dialog>
 </form>
+@if (!Model.OrderId.HasValue) {
+    <form class="detail-actions" asp-action="CancelDraft" method="post"><button class="secondary" type="submit">Очистить корзину</button></form>
+}
 <script src="~/js/order.js" defer asp-append-version="true"></script>

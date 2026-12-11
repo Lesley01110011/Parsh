@@ -1,0 +1,26 @@
+@model CatalogPage
+@{ var selectedCategory = Model.Categories.FirstOrDefault(c => c.Id == Model.Category)?.Name;
+   var selectedSubcategory = Model.Subcategories.FirstOrDefault(s => s.Id == Model.Subcategory)?.Name; }
+<div class="catalog-summary"><span>Моделей: @Model.Cards.Count</span><span>@selectedCategory @selectedSubcategory</span></div>
+@if (Model.Cards.Count == 0) { <p>Моделей по этим условиям нет. Измените поиск или категорию.</p> }
+<div class="catalog-list">
+@foreach (var card in Model.Cards)
+{
+    <article class="card @(card.TotalQuantity <= 3 ? "low-stock" : "")">
+        <a asp-controller="ProductCart" asp-action="Index" asp-route-id="@card.Id" aria-label="@card.Name">
+            <img class="product-image" src="@Url.Content("~/" + card.Image)" alt="@card.Name" loading="lazy">
+        </a>
+        <div class="spec"><h3><a class="product-title" asp-controller="ProductCart" asp-action="Index" asp-route-id="@card.Id">@card.Name</a></h3>
+            <dl><dt>Производство</dt><dd>@card.Production</dd><dt>Категория</dt><dd>@card.Category · @card.Subcategory</dd>
+            <dt>Наличие</dt><dd><strong>@card.QuantityStatus</strong> (@card.TotalQuantity пар)</dd>
+            <dt>Состав</dt><dd>@(card.Composition ?? "Не указан")</dd></dl>
+        </div>
+        <div class="price"><span class="price-label">Цена за пару</span>
+        @if (card.HasDiscount) { <small>Скидка 25%</small><del>@card.BasePrice.ToString("N0") ₽</del> }
+        <strong>@card.FinalPrice.ToString("N2") ₽</strong>
+        @if (card.TotalQuantity == 0) { <small>Нет в наличии</small> }
+        <a class="button" asp-controller="ProductCart" asp-action="Index" asp-route-id="@card.Id">Перейти</a>
+        </div>
+    </article>
+}
+</div>

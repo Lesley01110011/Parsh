@@ -1,9 +1,9 @@
 @model Order
 <p>@DateOnly.Parse(Model.OrderDate).ToString("dd.MM.yyyy") · @Model.User.LastName @Model.User.FirstName @Model.User.MiddleName</p>
-<div class="table-wrap"><table><thead><tr><th>Модель</th><th>Размер</th><th>Количество</th><th>Цена за пару</th><th>Сумма</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Модель</th><th>Производство</th><th>Размер</th><th>Количество</th><th>Цена за пару</th><th>Сумма</th></tr></thead><tbody>
 @foreach (var line in Model.OrderItems.OrderBy(i => i.StockItemId))
 {
-    <tr><td>@line.StockItem.Product.Name</td><td>@line.StockItem.Size.Value</td><td>@line.Quantity</td>
+    <tr><td>@line.StockItem.Product.Name</td><td>@line.StockItem.Product.Manufacturer.Name</td><td>@line.StockItem.Size.Value</td><td>@line.Quantity</td>
     <td>@line.UnitPrice.ToString("N2") ₽</td><td>@((line.Quantity * line.UnitPrice).ToString("N2")) ₽</td></tr>
 }
 </tbody></table></div>

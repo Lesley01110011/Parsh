@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Заказы"; }
 <a class="back" asp-controller="Product" asp-action="Index">← В каталог</a>
 <div class="heading-row"><h1>@(User.IsInRole(ShopRoles.Customer) ? "Мои заказы" : "Заказы")</h1>
-<a class="button" asp-action="Create">Оформить заказ</a></div>
+<a class="button" asp-action="Start">Новый заказ из каталога</a></div>
 @if (!Model.Any()) { <p>Заказов пока нет. Выберите модель и размер в каталоге.</p> }
 else {
 <div class="table-wrap"><table><thead><tr><th>Заказ</th><th>Дата</th><th>Клиент</th><th>Сумма</th></tr></thead><tbody>

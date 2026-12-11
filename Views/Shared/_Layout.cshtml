@@ -13,6 +13,7 @@
     <div class="nav-group"><a asp-controller="Product" asp-action="Index">Каталог товаров</a>
     @if (User.Identity?.IsAuthenticated == true)
     { <a asp-controller="Order" asp-action="Index">Заказы</a>
+        <a asp-controller="Order" asp-action="Create">Корзина</a>
         @if (User.IsInRole(ShopRoles.Admin)) { <a asp-controller="Diagnostics" asp-action="Index">Диагностика</a> } }
     </div>
     <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Чудо Обувь — главная">Чудо <img src="~/images/logo.png" width="33" height="33" alt=""> Обувь</a>

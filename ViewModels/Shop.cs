@@ -3,8 +3,8 @@ using WebApplicationMVCShoes.Models;
 
 namespace WebApplicationMVCShoes.ViewModels;
 
-public record ProductCard(Product Product, string Image, long Quantity, decimal Price);
-public record CatalogPage(List<ProductCard> Cards, List<Category> Categories, string? Search, long? Category, string? Sort);
+public record CatalogPage(List<ProductCart> Cards, List<Category> Categories,
+    List<Subcategory> Subcategories, string? Search, long? Category, long? Subcategory, string? Sort);
 
 public class RegistrationForm
 {
@@ -40,6 +40,7 @@ public class OrderForm
 {
     public List<OrderLineInput> Lines { get; set; } = new();
     public long CustomerId { get; set; }
+    public string? OrderDate { get; set; }
     public string? Token { get; set; } = "";
     public string? Version { get; set; } = "";
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]

@@ -12,6 +12,12 @@ connection.ForeignKeys = true;
 builder.Services.AddDbContext<ShoesContext>(options => options.UseSqlite(connection.ToString()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CatalogService>();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options => {
+    options.IdleTimeout = TimeSpan.FromMinutes(60);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options => { options.LoginPath = "/User/Index"; options.AccessDeniedPath = "/User/Denied"; });
 builder.Services.AddControllersWithViews(options =>
@@ -31,6 +37,7 @@ app.UseStaticFiles(new StaticFileOptions {
         Path.Combine(app.Environment.WebRootPath, "images", "shoes"))
 });
 app.UseRouting();
+app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");

@@ -25,35 +25,59 @@ public class CatalogService(ShoesContext db, IWebHostEnvironment environment, Ti
     public static decimal Price(Product product, HashSet<long> ordered)
         => DiscountPolicy.Calculate(product.Price, ordered.Contains(product.Id));
 
-    public async Task<CatalogPage> Read(string? search = null, long? category = null, string? sort = null)
+    private IQueryable<Product> WithDetails() => db.Products.AsNoTracking()
+        .Include(p => p.Manufacturer).Include(p => p.Subcategory).ThenInclude(s => s.Category)
+        .Include(p => p.StockItems).ThenInclude(s => s.Size);
+
+    private ProductCart ToCard(Product p, HashSet<long> ordered) => new(
+        p.Id, p.Subcategory.Category.Name, p.Subcategory.Name, p.Name, ImagePath(p),
+        p.Manufacturer.Name, p.Description, p.Composition, p.Price, Price(p, ordered),
+        p.StockItems.Sum(s => s.Quantity));
+
+    public async Task<CatalogPage> Read(string? search = null, long? category = null,
+        string? sort = null, long? subcategory = null)
     {
-        var ordered = await OrderedLastMonth(Today);
-        var query = db.Products.AsNoTracking().Include(p => p.Manufacturer)
-            .Include(p => p.Subcategory).ThenInclude(s => s.Category).Include(p => p.StockItems).AsQueryable();
+        var categories = await db.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
+        var subcategories = await db.Subcategories.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+        if (!categories.Any(c => c.Id == category)) category = null;
+        if (!subcategories.Any(s => s.Id == subcategory && (!category.HasValue || s.CategoryId == category)))
+            subcategory = null;
+        if (sort is not ("asc" or "desc" or "name")) sort = null;
+        var query = WithDetails();
         if (category.HasValue) query = query.Where(p => p.Subcategory.CategoryId == category.Value);
+        if (subcategory.HasValue) query = query.Where(p => p.SubcategoryId == subcategory.Value);
         var products = await query.OrderBy(p => p.Id).ToListAsync();
-        var cards = new List<ProductCard>();
+        var ordered = await OrderedLastMonth(Today);
+        var cards = new List<ProductCart>();
+        // Поиск выполняется после загрузки: SQLite NOCASE не учитывает регистр кириллицы.
         foreach (var product in products)
-        {
-            if (!Matches(product, search)) continue;
-            cards.Add(new ProductCard(product, ImagePath(product), product.StockItems.Sum(s => s.Quantity), Price(product, ordered)));
-        }
+            if (Matches(product, search)) cards.Add(ToCard(product, ordered));
         var sorted = sort switch
         {
-            "asc" => cards.OrderBy(c => c.Price).ThenBy(c => c.Product.Id).ToList(),
-            "desc" => cards.OrderByDescending(c => c.Price).ThenBy(c => c.Product.Id).ToList(),
-            "name" => cards.OrderBy(c => c.Product.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
+            "asc" => cards.OrderBy(c => c.FinalPrice).ThenBy(c => c.Id).ToList(),
+            "desc" => cards.OrderByDescending(c => c.FinalPrice).ThenBy(c => c.Id).ToList(),
+            "name" => cards.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList(),
             _ => cards
         };
-        var categories = await db.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync();
-        return new CatalogPage(sorted, categories, search, category, sort);
+        return new CatalogPage(sorted, categories, subcategories, search, category, subcategory, sort);
     }
 
     private static bool Matches(Product p, string? search)
     {
         if (string.IsNullOrWhiteSpace(search)) return true;
-        var fields = new[] { p.Name, p.Manufacturer.Name, p.Composition, p.Subcategory.Name, p.Subcategory.Category.Name };
-        return fields.Any(f => f?.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase) == true);
+        var term = search.Trim();
+        return p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            (p.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    public async Task<ProductDetails?> Details(long id, bool hasDraft)
+    {
+        var product = await WithDetails().SingleOrDefaultAsync(p => p.Id == id);
+        if (product is null) return null;
+        var ordered = await OrderedLastMonth(Today);
+        var sizes = product.StockItems.OrderBy(s => s.Size.Value)
+            .Select(s => new ProductSize(s.Id, s.Size.Value, s.Quantity)).ToList();
+        return new ProductDetails(ToCard(product, ordered), sizes, hasDraft);
     }
 
     private string ImagePath(Product p)

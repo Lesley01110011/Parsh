@@ -1,0 +1,50 @@
+@model ProductDetails
+@{ ViewData["Title"] = "Просмотр товара"; var card = Model.Card; var available = Model.Sizes.Where(s => s.Available > 0).ToList(); }
+<a class="back" asp-controller="Product" asp-action="Index">← В каталог</a>
+<h1>Просмотр товара</h1>
+<div class="product-details-panel">
+    <div><img class="detail-image" src="@Url.Content("~/" + card.Image)" alt="@card.Name"></div>
+    <section class="detail-info">
+        <h2>@card.Name</h2>
+        <dl class="detail-spec">
+            <dt>Производство</dt><dd>@card.Production</dd>
+            <dt>Категория</dt><dd>@card.Category · @card.Subcategory</dd>
+            <dt>Состав</dt><dd>@(card.Composition ?? "Не указан")</dd>
+            <dt>Описание</dt><dd>@(string.IsNullOrWhiteSpace(card.Description) ? "Описание отсутствует" : card.Description)</dd>
+            <dt>Размерный ряд</dt><dd>@(Model.Sizes.Count == 0 ? "Нет данных" : string.Join(", ", Model.Sizes.Select(s => s.Size.ToString("0.##"))))</dd>
+            <dt>В наличии</dt><dd>@card.QuantityStatus (@card.TotalQuantity пар)</dd>
+        </dl>
+        <p class="detail-price">
+            @if (card.HasDiscount) { <del>@card.BasePrice.ToString("N2") ₽</del> <small>Скидка 25%</small> }
+            <strong>@card.FinalPrice.ToString("N2") ₽</strong>
+        </p>
+    </section>
+</div>
+<h2>Размеры и доступное количество</h2>
+@if (Model.Sizes.Count > 0)
+{
+    <div class="table-wrap"><table class="size-table"><thead><tr><th>Размер</th><th>Доступно пар</th><th>Состояние</th></tr></thead><tbody>
+    @foreach (var size in Model.Sizes) { <tr><td>@size.Size.ToString("0.##")</td><td>@size.Available</td><td>@(size.Available > 0 ? "Доступен" : "Нет в наличии")</td></tr> }
+    </tbody></table></div>
+}
+@if (available.Count > 0)
+{
+    <form class="panel detail-order" asp-action="Add" method="post" id="product-add-form">
+        <input type="hidden" name="id" value="@card.Id">
+        <label>Доступный размер<select name="stockItemId" id="detail-size" required>
+            <option value="">Выберите размер</option>
+            @foreach (var size in available) { <option value="@size.StockItemId" data-available="@size.Available">@size.Size.ToString("0.##") — @size.Available пар</option> }
+        </select></label>
+        <label>Количество<input id="detail-quantity" name="quantity" type="number" min="1" step="1" value="1" required></label>
+        <button type="submit">Добавить в корзину</button>
+    </form>
+    <script src="~/js/product-detail.js" defer asp-append-version="true"></script>
+}
+else { <div class="message warning" role="status"><strong>⚠ Предупреждение</strong> У этой модели нет доступных размеров. Выберите другой товар в каталоге.</div> }
+<div class="actions detail-actions">
+    <a class="button secondary" asp-controller="Product" asp-action="Index">Продолжить выбор</a>
+    @if (Model.HasDraft) {
+        <a class="button" asp-controller="Order" asp-action="Create">Перейти в корзину</a>
+        <form asp-controller="Order" asp-action="CancelDraft" method="post"><button class="secondary" type="submit">Очистить корзину</button></form>
+    }
+</div>

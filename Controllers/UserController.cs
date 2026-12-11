@@ -76,6 +76,7 @@ public class UserController(ShoesContext db) : Controller
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
+        HttpContext.Session.Clear();
         await HttpContext.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }

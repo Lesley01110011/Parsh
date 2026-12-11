@@ -10,13 +10,13 @@ using WebApplicationMVCShoes.ViewModels;
 
 namespace WebApplicationMVCShoes.Controllers;
 
-[Authorize, AutoValidateAntiforgeryToken]
+[Authorize, AutoValidateAntiforgeryToken, ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class OrderController(ShoesContext db, CatalogService catalog) : Controller
 {
     private long CurrentId => long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private bool Staff => User.IsInRole(ShopRoles.Manager) || User.IsInRole(ShopRoles.Admin);
     private IQueryable<Order> FullOrders => db.Orders.Include(o => o.User)
-        .Include(o => o.OrderItems).ThenInclude(i => i.StockItem).ThenInclude(s => s.Product)
+        .Include(o => o.OrderItems).ThenInclude(i => i.StockItem).ThenInclude(s => s.Product).ThenInclude(p => p.Manufacturer)
         .Include(o => o.OrderItems).ThenInclude(i => i.StockItem).ThenInclude(s => s.Size);
 
     [HttpGet]
@@ -33,12 +33,46 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
     }
 
     [HttpGet]
-    public async Task<IActionResult> Create(long? stockItemId)
+    public IActionResult Start() => RedirectToAction("Index", "Product");
+
+    [HttpGet]
+    public async Task<IActionResult> Create()
     {
-        var form = new OrderForm { CustomerId = CurrentId, Token = Guid.NewGuid().ToString("N") };
-        if (stockItemId.HasValue)
-            form.Lines.Add(new() { StockItemId = stockItemId.Value, Quantity = 1 });
+        var form = DraftOrder.Start(HttpContext.Session, CurrentId);
         return await Editor(form, null);
+    }
+
+    [HttpPost]
+    public IActionResult CancelDraft()
+    {
+        DraftOrder.Clear(HttpContext.Session, CurrentId);
+        TempData["Notice"] = "Корзина очищена. Остатки товаров не изменились.";
+        return RedirectToAction("Index", "Product");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> SaveDraft(OrderForm form)
+    {
+        if (!Guid.TryParseExact(form.Token, "N", out _) ||
+            DraftOrder.Read(HttpContext.Session, CurrentId)?.Token != form.Token)
+        {
+            TempData["Warning"] = "Содержимое корзины устарело или было очищено. Откройте корзину заново.";
+            return RedirectToAction(nameof(Create));
+        }
+        if (!Staff) form.CustomerId = CurrentId;
+        if (!await db.Users.AnyAsync(u => u.Id == form.CustomerId))
+            ModelState.AddModelError("", "Выберите клиента из списка.");
+        if (form.Lines.Any(l => l.Quantity < 1 || l.StockItemId < 1) ||
+            form.Lines.GroupBy(l => l.StockItemId).Any(g => g.Count() > 1))
+            ModelState.AddModelError("", "Укажите разные товарные позиции и положительное количество.");
+        CheckDraftPositions(form, DraftOrder.Read(HttpContext.Session, CurrentId)!);
+        var stocks = await db.StockItems.AsNoTracking().ToDictionaryAsync(s => s.Id);
+        foreach (var line in form.Lines)
+            if (!stocks.TryGetValue(line.StockItemId, out var stock) || line.Quantity > stock.Quantity)
+                ModelState.AddModelError("", "Остаток изменился. Уменьшите количество или удалите позицию.");
+        if (!ModelState.IsValid) return await Editor(form, null);
+        DraftOrder.Write(HttpContext.Session, CurrentId, form);
+        return RedirectToAction("Index", "Product");
     }
 
     [HttpGet, Authorize(Roles = ShopRoles.Admin)]
@@ -47,7 +81,7 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
         var order = await FullOrders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == id);
         if (order == null) return NotFound();
         return await Editor(new OrderForm {
-            CustomerId = order.UserId, Version = VersionOf(order),
+            CustomerId = order.UserId, Version = VersionOf(order), OrderDate = order.OrderDate,
             Lines = order.OrderItems.Select(i => new OrderLineInput { StockItemId = i.StockItemId, Quantity = i.Quantity }).ToList()
         }, order);
     }
@@ -61,21 +95,29 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
     }
 
+    private void CheckDraftPositions(OrderForm form, OrderForm draft)
+    {
+        // В корзину попадают только размеры, выбранные на странице товара.
+        var selectedIds = draft.Lines.Select(l => l.StockItemId).ToHashSet();
+        if (form.Lines.Any(l => !selectedIds.Contains(l.StockItemId)))
+            ModelState.AddModelError("", "Выберите новые позиции в каталоге и добавьте их через карточку товара.");
+    }
+
     private async Task<IActionResult> Editor(OrderForm form, Order? order)
     {
         var ordered = await catalog.OrderedLastMonth(catalog.Today);
-        var stocks = await db.StockItems.AsNoTracking().Include(s => s.Product).Include(s => s.Size)
+        var stocks = await db.StockItems.AsNoTracking().Include(s => s.Product).ThenInclude(p => p.Manufacturer).Include(s => s.Size)
             .OrderBy(s => s.Product.Name).ThenBy(s => s.Size.Value).ToListAsync();
         var old = order?.OrderItems.ToDictionary(i => i.StockItemId) ?? new();
         form.OrderId = order?.Id;
         if (order != null) form.Token = "";
         form.Choices = stocks.Select(s => {
             var line = old.GetValueOrDefault(s.Id);
-            return new Choice(s.Id, $"{s.Product.Name} · размер {s.Size.Value}",
+            return new Choice(s.Id, $"{s.Product.Name} | {s.Product.Manufacturer.Name} · размер {s.Size.Value}",
                 s.Quantity + (line?.Quantity ?? 0), line?.UnitPrice ?? CatalogService.Price(s.Product, ordered));
         }).Where(c => c.Available > 0 || form.Lines.Any(l => l.StockItemId == c.Id)).ToList();
         if (Staff) form.Customers = await db.Users.AsNoTracking().OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToListAsync();
-        if (!form.Lines.Any()) form.Lines.Add(new() { Quantity = 1 });
+        if (order != null && !form.Lines.Any()) form.Lines.Add(new() { Quantity = 1 });
         return View("Editor", form);
     }
 
@@ -95,6 +137,8 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
             order = await FullOrders.SingleOrDefaultAsync(o => o.Id == id);
             if (order == null) return NotFound();
             if (form.Version != VersionOf(order)) return Stale(order.Id);
+            if (!DateOnly.TryParseExact(form.OrderDate, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+                ModelState.AddModelError(nameof(form.OrderDate), "Укажите действительную дату заказа.");
         }
         else
         {
@@ -104,6 +148,13 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
             ).ToListAsync();
             if (receipt.Count > 0)
                 return receipt[0].HasValue ? RedirectToAction(nameof(Details), new { id = receipt[0] }) : NotFound();
+            var draft = DraftOrder.Read(HttpContext.Session, CurrentId);
+            if (draft == null || draft.Token != form.Token)
+            {
+                TempData["Warning"] = "Содержимое корзины устарело или было очищено. Откройте корзину заново.";
+                return RedirectToAction(nameof(Create));
+            }
+            CheckDraftPositions(form, draft);
         }
 
         if (!Staff) form.CustomerId = CurrentId;
@@ -139,6 +190,7 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
             order = new Order { OrderDate = today.ToString("yyyy-MM-dd") };
             db.Orders.Add(order);
         }
+        if (id.HasValue) order.OrderDate = form.OrderDate!;
         order.UserId = form.CustomerId;
         foreach (var previous in original.Values) stocks[previous.StockItemId].Quantity += previous.Quantity;
         foreach (var input in form.Lines)
@@ -158,8 +210,9 @@ public class OrderController(ShoesContext db, CatalogService catalog) : Controll
             await db.Database.ExecuteSqlInterpolatedAsync(
                 $"INSERT INTO order_receipts(token, creator_id, order_id) VALUES ({form.Token}, {CurrentId}, {order.Id})");
         await tx.CommitAsync();
+        if (!id.HasValue) DraftOrder.Clear(HttpContext.Session, CurrentId);
         TempData["Notice"] = id.HasValue ? "Изменения заказа сохранены." : "Заказ оформлен.";
-        return RedirectToAction(nameof(Details), new { id = order.Id });
+        return id.HasValue ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Details), new { id = order.Id });
     }
 
     private IActionResult Stale(long id)

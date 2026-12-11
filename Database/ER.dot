@@ -1,0 +1,27 @@
+digraph ER {
+graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.65", splines=polyline, labelloc=t, label="Чудо Обувь — схема базы данных (practica)", fontsize=18, fontname="DejaVu Sans"];
+node [shape=plain, fontname="DejaVu Sans", fontsize=10];
+edge [fontname="DejaVu Sans", fontsize=9, color="#435b57", arrowsize=0.7];
+categories [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>categories</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD>—</TD></TR></TABLE>>];
+manufacturers [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>manufacturers</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD>—</TD></TR></TABLE>>];
+order_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#70B2AF"><B>order_items</B></TD></TR><TR><TD PORT="order_id" ALIGN="LEFT">order_id</TD><TD>PK / FK</TD></TR><TR><TD PORT="stock_item_id" ALIGN="LEFT">stock_item_id</TD><TD>PK / FK</TD></TR><TR><TD PORT="quantity" ALIGN="LEFT">quantity</TD><TD>—</TD></TR><TR><TD PORT="unit_price_kopecks" ALIGN="LEFT">unit_price_kopecks</TD><TD>—</TD></TR></TABLE>>];
+order_receipts [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#70B2AF"><B>order_receipts</B></TD></TR><TR><TD PORT="token" ALIGN="LEFT">token</TD><TD>PK</TD></TR><TR><TD PORT="creator_id" ALIGN="LEFT">creator_id</TD><TD>PK / FK</TD></TR><TR><TD PORT="order_id" ALIGN="LEFT">order_id</TD><TD>FK</TD></TR></TABLE>>];
+orders [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#70B2AF"><B>orders</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="order_date" ALIGN="LEFT">order_date</TD><TD>—</TD></TR><TR><TD PORT="user_id" ALIGN="LEFT">user_id</TD><TD>FK</TD></TR></TABLE>>];
+products [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>products</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="subcategory_id" ALIGN="LEFT">subcategory_id</TD><TD>FK</TD></TR><TR><TD PORT="manufacturer_id" ALIGN="LEFT">manufacturer_id</TD><TD>FK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD>—</TD></TR><TR><TD PORT="image" ALIGN="LEFT">image</TD><TD>—</TD></TR><TR><TD PORT="description" ALIGN="LEFT">description</TD><TD>—</TD></TR><TR><TD PORT="composition" ALIGN="LEFT">composition</TD><TD>—</TD></TR><TR><TD PORT="price" ALIGN="LEFT">price</TD><TD>—</TD></TR></TABLE>>];
+roles [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>roles</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD>—</TD></TR></TABLE>>];
+sizes [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>sizes</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="value" ALIGN="LEFT">value</TD><TD>—</TD></TR></TABLE>>];
+stock_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>stock_items</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="product_id" ALIGN="LEFT">product_id</TD><TD>FK</TD></TR><TR><TD PORT="size_id" ALIGN="LEFT">size_id</TD><TD>FK</TD></TR><TR><TD PORT="quantity" ALIGN="LEFT">quantity</TD><TD>—</TD></TR></TABLE>>];
+subcategories [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>subcategories</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="category_id" ALIGN="LEFT">category_id</TD><TD>FK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD>—</TD></TR></TABLE>>];
+users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD COLSPAN="2" BGCOLOR="#D2F6E7"><B>users</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD>PK</TD></TR><TR><TD PORT="role_id" ALIGN="LEFT">role_id</TD><TD>FK</TD></TR><TR><TD PORT="last_name" ALIGN="LEFT">last_name</TD><TD>—</TD></TR><TR><TD PORT="first_name" ALIGN="LEFT">first_name</TD><TD>—</TD></TR><TR><TD PORT="middle_name" ALIGN="LEFT">middle_name</TD><TD>—</TD></TR><TR><TD PORT="login" ALIGN="LEFT">login</TD><TD>—</TD></TR></TABLE>>];
+stock_items -> order_items [label="1:N", arrowhead=vee];
+orders -> order_items [label="1:N", arrowhead=vee];
+orders -> order_receipts [label="0..1:N", arrowhead=vee];
+users -> order_receipts [label="1:N", arrowhead=vee];
+users -> orders [label="1:N", arrowhead=vee];
+manufacturers -> products [label="1:N", arrowhead=vee];
+subcategories -> products [label="1:N", arrowhead=vee];
+sizes -> stock_items [label="1:N", arrowhead=vee];
+products -> stock_items [label="1:N", arrowhead=vee];
+categories -> subcategories [label="1:N", arrowhead=vee];
+roles -> users [label="1:N", arrowhead=vee];
+}
